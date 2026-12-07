@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "emulators": "firebase emulators:start --project demo-eventnest"
+    "emulators": "firebase emulators:start --project demo-eventnest",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-eventnest \"vitest run tests/rules\""
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -21,10 +22,12 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@tailwindcss/turbopack": "4.3.3",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "firebase-tools": "^15.37.0",
-    "tailwindcss": "4.3.3"
+    "tailwindcss": "4.3.3",
+    "vitest": "^5.1.2"
   }
 }

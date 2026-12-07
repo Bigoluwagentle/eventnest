@@ -1,6 +1,39 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validProfile(d) {
+      return d.displayName is string
+        && d.displayName.size() >= 2
+        && d.displayName.size() <= 60
+        && d.bio is string
+        && d.bio.size() <= 500;
+    }
+
+    // Profile: private to its owner.
+    // Created by the server only (/api/users/init), never deleted by clients.
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, delete: if false;
+
+      // Only an allowlist of fields can change, so a client can never
+      // touch email, roles, or anything we add later.
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['displayName', 'bio', 'updatedAt'])
+        && validProfile(request.resource.data)
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // Everything else stays denied until we add a rule and a test for it.
     match /{document=**} {
       allow read, write: if false;
     }
