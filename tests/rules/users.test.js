@@ -144,11 +144,11 @@ describe("users: create and delete", () => {
   });
 });
 
-// describe("default deny", () => {
-//   it("blocks reading or writing collections without a rule", async () => {
-//     await assertFails(getDoc(doc(asUser("alice"), "_health", "ping")));
-//     await assertFails(
-//       setDoc(doc(asUser("alice"), "events", "e1"), { title: "Free tickets" })
-//     );
-//   });
-// });
+describe("default deny", () => {
+  it("blocks reading or writing collections without a rule", async () => {
+    await assertFails(getDoc(doc(asUser("alice"), "_health", "ping")));
+    await assertFails(
+      setDoc(doc(asUser("alice"), "events", "e1"), { title: "Free tickets" })
+    );
+  });
+});
