@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { sendEmailVerification } from "firebase/auth";
 import { useAuth } from "@/providers/auth-provider";
+import Link from "next/link";
 
 export default function DashboardPage() {
   const { user, loading, signOut } = useAuth();
@@ -38,6 +39,7 @@ export default function DashboardPage() {
         </button>
       )}
       {msg && <p className="text-sm text-green-700">{msg}</p>}
+      <Link href="/settings/profile" className="block text-sm underline">Edit profile</Link>
       <button onClick={handleSignOut} className="rounded-md bg-black px-3 py-1 text-sm text-white">
         Sign out
       </button>
