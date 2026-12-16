@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "emulators": "firebase emulators:start --project demo-eventnest",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-eventnest \"vitest run tests/rules\""
+    "test:rules": "firebase emulators:exec --only firestore --project demo-eventnest \"vitest run tests/rules\"",
+    "admin:grant": "node --env-file=.env.local scripts/set-platform-admin.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
