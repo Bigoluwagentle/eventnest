@@ -1,13 +1,8 @@
 import "server-only";
 import { NextResponse } from "next/server";
+import { ApiError } from "./api-error.js";
 
-export class ApiError extends Error {
-  constructor(status, code, message) {
-    super(message);
-    this.status = status;
-    this.code = code;
-  }
-}
+export { ApiError };
 
 export function handleError(err) {
   if (err instanceof ApiError) {
@@ -22,7 +17,13 @@ export function handleError(err) {
       { status: 400 }
     );
   }
-  console.error(err); // log the details server-side, never send them to the client
+  if (err instanceof SyntaxError) {
+    return NextResponse.json(
+      { error: { code: "INVALID_JSON", message: "Invalid request body" } },
+      { status: 400 }
+    );
+  }
+  console.error(err); // details stay in the server log
   return NextResponse.json(
     { error: { code: "INTERNAL", message: "Something went wrong" } },
     { status: 500 }
