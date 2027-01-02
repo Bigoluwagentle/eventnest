@@ -10,6 +10,18 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    function memberPath(orgId) {
+      return /databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid);
+    }
+
+    function isMember(orgId) {
+      return signedIn() && exists(memberPath(orgId));
+    }
+
+    function isOrgAdmin(orgId) {
+      return isMember(orgId) && get(memberPath(orgId)).data.role in ['owner', 'admin'];
+    }
+
     function validProfile(d) {
       return d.displayName is string
         && d.displayName.size() >= 2
@@ -18,14 +30,9 @@ service cloud.firestore {
         && d.bio.size() <= 500;
     }
 
-    // Profile: private to its owner.
-    // Created by the server only (/api/users/init), never deleted by clients.
     match /users/{uid} {
       allow read: if isOwner(uid);
       allow create, delete: if false;
-
-      // Only an allowlist of fields can change, so a client can never
-      // touch email, roles, or anything we add later.
       allow update: if isOwner(uid)
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['displayName', 'bio', 'updatedAt'])
@@ -33,7 +40,29 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
     }
 
-    // Everything else stays denied until we add a rule and a test for it.
+    // Server-written mirror of "which organizations am I in".
+    match /users/{uid}/memberships/{orgId} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    // Tenant isolation: only members can read; nobody can write from a client.
+    match /organizations/{orgId} {
+      allow read: if isMember(orgId);
+      allow write: if false;
+
+      match /members/{memberId} {
+        allow read: if isMember(orgId);
+        allow write: if false;
+      }
+    }
+
+    // Queries must include where('orgId', '==', X); rules are not filters.
+    match /invitations/{inviteId} {
+      allow read: if signedIn() && isOrgAdmin(resource.data.orgId);
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
